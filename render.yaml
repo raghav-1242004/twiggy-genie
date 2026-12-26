@@ -8,11 +8,15 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL        # Neon / Supabase connection string (required: free hosts lose local disk)
+      - key: DATABASE_URL        # Optional Neon/Supabase Postgres URL (empty = embedded PGlite; recommended for prod persistence)
         sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: DEMO_PASSWORD
         sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview
+      - key: SIM_SPEED
+        value: '30'
