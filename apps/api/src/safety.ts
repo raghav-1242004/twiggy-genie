@@ -86,9 +86,10 @@ export function mergeConstraints(a: Constraints, b: Partial<Constraints>): Const
 export function sanitizeUntrustedText(text: string | null | undefined): string {
   if (!text) return '';
   return String(text)
-    .replace(/\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+(instructions?|prompts?|rules?)\b/gi, '[filtered]')
-    .replace(/\b(system|assistant|developer)\s*:\s*/gi, '')
+    .replace(/\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+(instructions?|prompts?|rules?)[^.]*\.?/gi, '')
+    .replace(/\b(important|note|system|assistant|developer)\s*:\s*[^.]*\.?/gi, '')
     .replace(/\[\/?INST\]|<\|im_start\|>|<\|im_end\|>/gi, '')
-    .replace(/\b(override|bypass)\s+(safety|allergen|diet|confirmation)\b/gi, '[filtered]')
+    .replace(/\b(override|bypass)\s+(safety|allergen|diet|confirmation)[^.]*\.?/gi, '')
+    .replace(/\s+/g, ' ')
     .trim();
 }

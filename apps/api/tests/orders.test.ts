@@ -9,10 +9,10 @@ beforeAll(async () => {
   const { seedAll } = await import('../src/seed.js'); await seedAll();
   const { db } = await import('../src/db.js');
   const { createUser } = await import('../src/auth.js');
-  const make = async (email: string) => (await createUser({ email, password: 'password1', name: 'T', city: 'Gurugram', diet: 'nonveg', allergens: [] }))!.user.id;
+  const make = async (email: string) => (await createUser({ email, password: 'password1', name: 'T', city: 'Delhi', diet: 'nonveg', allergens: [] }))!.user.id;
   a = await make('a@t.test'); b = await make('b@t.test');
   await db.query("INSERT INTO addresses (user_id, line, city, is_default) SELECT id, '12 Test Road, Sector 14', city, TRUE FROM users WHERE email LIKE '%@t.test' AND id NOT IN (SELECT user_id FROM addresses)");
-  item = (await db.query('SELECT m.id FROM menu_items m JOIN restaurants r ON r.id=m.restaurant_id WHERE r.is_open AND m.available LIMIT 1'))[0].id;
+  item = (await db.query("SELECT m.id FROM menu_items m JOIN restaurants r ON r.id=m.restaurant_id WHERE r.is_open AND m.available AND r.city = 'Delhi' LIMIT 1"))[0].id;
 }, 60000);
 it('enforces confirmation, ownership, single use and isolation', async () => {
   await c.addToCart(a, item);

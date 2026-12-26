@@ -20,7 +20,7 @@ flowchart LR
     SSE["Live Streams\n/api/cart/stream · /api/orders/stream"]
   end
 
-  DB[("PostgreSQL / Embedded PGlite\n1,111 restaurants · 3,957 dishes")]
+  DB[("PostgreSQL / Embedded PGlite\n120 restaurants (R001-R120) · 3,000 dishes (D0001-D3000)")]
   LLM["Gemini / Anthropic API"]
 
   W -- "JWT REST" --> REST

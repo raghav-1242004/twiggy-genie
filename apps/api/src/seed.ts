@@ -64,7 +64,7 @@ export async function seedAll() {
 
   // Demo users. Passwords come from DEMO_PASSWORD in the environment, never from the source code.
   const demo = [
-    { email: 'priya@twiggy.test', name: 'Priya Sharma', city: 'Gurugram', veg: true, allergens: ['peanut', 'tree_nut'] },
+    { email: 'priya@twiggy.test', name: 'Priya Sharma', city: 'Delhi', veg: true, allergens: ['peanut', 'tree_nut'] },
     { email: 'rahul@twiggy.test', name: 'Rahul Verma', city: 'Bengaluru', veg: false, allergens: [] as string[] },
     { email: 'meera@twiggy.test', name: 'Meera Iyer', city: 'Mumbai', veg: false, allergens: ['dairy'] },
   ];

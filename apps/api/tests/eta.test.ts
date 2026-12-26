@@ -11,14 +11,15 @@ it('search ETA by distance, order memory, Jain recheck', async () => {
   const { saveAddress } = await import('../src/services/address.js');
   const { searchItems } = await import('../src/services/catalogue.js');
   const c = await import('../src/services/cart.js'), o = await import('../src/services/orders.js');
-  const u = (await createUser({ email: 'e@x.test', password: 'password1', name: 'T', city: 'Gurugram', diet: 'jain', allergens: [] }))!.user.id;
+  const u = (await createUser({ email: 'e@x.test', password: 'password1', name: 'T', city: 'Delhi', diet: 'jain', allergens: [] }))!.user.id;
   await db.query('UPDATE menu_items SET is_jain = TRUE'); // test fixture only
+  await db.query('UPDATE restaurants SET lat = NULL, lng = NULL'); // simulate missing coordinates first
   const missing = (await searchItems(u, {})).items[0];
   expect(missing.eta_estimated).toBe(true);
-  await saveAddress(u, { line: '12 Test Road, Sector 14', city: 'Gurugram', lat: 28.45, lng: 77.02 });
+  await saveAddress(u, { line: '12 Test Road, Sector 14', city: 'Delhi', lat: 28.61, lng: 77.2 });
   await db.query('UPDATE restaurants SET lat = 29.45, lng = 77.02');
   expect((await searchItems(u, { maxEtaMin: 60 })).total_matches).toBe(0);
-  await db.query('UPDATE restaurants SET lat = 28.451, lng = 77.02');
+  await db.query('UPDATE restaurants SET lat = 28.611, lng = 77.2');
   const near = (await searchItems(u, { maxEtaMin: 60 })).items[0];
   expect(near.eta_estimated).toBe(false);
 

@@ -18,7 +18,7 @@ it('HTTP bearer auth, Jain, injection text, Rs 2000 second step, concurrency', a
   const url = new URL(`http://127.0.0.1:${(srv.address() as any).port}/mcp`);
   expect((await fetch(url, { method: 'POST' })).status).toBe(401);
   const connect = async (diet: string) => {
-    const u = (await createUser({ email: `${diet}@t.test`, password: 'password1', name: 'T', city: 'Gurugram', diet, allergens: [] }))!;
+    const u = (await createUser({ email: `${diet}@t.test`, password: 'password1', name: 'T', city: 'Delhi', diet, allergens: [] }))!;
     await db.query("INSERT INTO addresses (user_id, line, city, is_default) SELECT id, '12 Test Road, Sector 14', city, TRUE FROM users WHERE email LIKE '%@t.test' AND id NOT IN (SELECT user_id FROM addresses)");
     const client = new Client({ name: 't', version: '1' });
     await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { Authorization: `Bearer ${u.token}` } } }));
@@ -30,6 +30,7 @@ it('HTTP bearer auth, Jain, injection text, Rs 2000 second step, concurrency', a
     return { id: u.user.id, call };
   };
   const jain = await connect('jain'), user = await connect('nonveg');
+  await db.query('UPDATE menu_items SET is_jain = FALSE'); // test fixture: verify strict Jain block when unverified
   expect((await jain.call('search_restaurants')).total_matches).toBe(0);
   const item = (await user.call('search_restaurants')).items[0];
   expect((await jain.call('add_to_cart', { item_id: item.id })).error).toBe('BLOCKED_BY_SAFETY');

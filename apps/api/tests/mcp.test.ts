@@ -11,7 +11,7 @@ it('runs all eight tools; rejects expired confirmations and closed restaurants',
   const { db } = await import('../src/db.js');
   const { createUser } = await import('../src/auth.js');
   const { buildMcpServer } = await import('../src/mcp/server.js');
-  const u = (await createUser({ email: 'm@t.test', password: 'password1', name: 'T', city: 'Gurugram', diet: 'nonveg', allergens: [] }))!.user.id;
+  const u = (await createUser({ email: 'm@t.test', password: 'password1', name: 'T', city: 'Delhi', diet: 'nonveg', allergens: [] }))!.user.id;
   await db.query("INSERT INTO addresses (user_id, line, city, is_default) SELECT id, '12 Test Road, Sector 14', city, TRUE FROM users WHERE email LIKE '%@t.test' AND id NOT IN (SELECT user_id FROM addresses)");
   const [st, ct] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 't', version: '1' });
