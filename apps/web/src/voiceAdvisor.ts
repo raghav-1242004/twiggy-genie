@@ -29,6 +29,17 @@ export const FUNNY_LINES: string[] = [
 
 let lastFunnyIdx = -1;
 let cachedVoices: SpeechSynthesisVoice[] = [];
+let speakSeq = 0;
+
+function isMobileDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+}
+
+function isIOSDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
 
 export function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -43,45 +54,70 @@ function refreshVoices(): SpeechSynthesisVoice[] {
   return cachedVoices;
 }
 
-// Preload voices immediately & subscribe to Chrome/Edge async voiceschanged
+// Preload voices immediately & prime mobile speech queue on first user tap
 if (isSpeechSupported()) {
   refreshVoices();
   try {
     window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
     window.speechSynthesis.onvoiceschanged = refreshVoices;
   } catch { /* ignore */ }
+  const primeOnce = () => {
+    refreshVoices();
+    try { window.speechSynthesis.resume?.(); } catch { /* ignore */ }
+    window.removeEventListener('pointerdown', primeOnce);
+    window.removeEventListener('touchstart', primeOnce);
+  };
+  try {
+    window.addEventListener('pointerdown', primeOnce, { passive: true, once: true });
+    window.addEventListener('touchstart', primeOnce, { passive: true, once: true });
+  } catch { /* ignore */ }
 }
 
-/** Score voices to strongly favor warm, sweet, natural Indian/female voices. */
+/** Score voices to pick the sweetest, warmest natural voice on BOTH desktop and mobile (Android & iOS). */
 function scoreSweetVoice(v: SpeechSynthesisVoice): number {
   const name = v.name.toLowerCase();
+  const uri = (v.voiceURI || '').toLowerCase();
   const lang = v.lang.toLowerCase();
   let score = 0;
 
-  // Natural / Neural online voices sound dramatically sweeter & human-like
-  if (name.includes('natural')) score += 60;
-  if (name.includes('online')) score += 20;
+  // Natural / Neural / Enhanced / Premium voices sound dramatically sweeter
+  if (name.includes('natural')) score += 70;
+  if (name.includes('enhanced') || name.includes('premium') || uri.includes('enhanced')) score += 55;
+  if (name.includes('online') || name.includes('network') || uri.includes('network')) score += 28;
   if (name.includes('google')) score += 45;
 
-  // Top-tier sweet Indian & Hindi female voices
-  if (name.includes('swara')) score += 120;      // Microsoft Swara Online (Natural) - Hindi India (super sweet!)
-  if (name.includes('neerja')) score += 115;     // Microsoft Neerja Online (Natural) - English India (very warm!)
-  if (name.includes('google हिन्दी') || name.includes('google hindi')) score += 105;
-  if (name.includes('heera')) score += 75;       // Microsoft Heera - English India
-  if (name.includes('kalpana')) score += 72;     // Microsoft Kalpana - Hindi India
-  if (name.includes('lekha')) score += 80;       // macOS Hindi sweet female
-  if (name.includes('veena')) score += 76;       // macOS Indian English female
-  if (name.includes('aria') || name.includes('jenny') || name.includes('ava') || name.includes('emma')) score += 65;
-  if (name.includes('zira') || name.includes('samantha') || name.includes('karen') || name.includes('female')) score += 35;
+  // Desktop Edge/Chrome top sweet Indian voices
+  if (name.includes('swara')) score += 130;      // Microsoft Swara Online (Natural) - Hindi India
+  if (name.includes('neerja')) score += 125;     // Microsoft Neerja Online (Natural) - English India
+  if (name.includes('google हिन्दी') || name.includes('google hindi')) score += 110;
+  if (name.includes('heera')) score += 80;
+  if (name.includes('kalpana')) score += 75;
 
-  // Prefer Indian locale
-  if (lang === 'en-in') score += 35;
-  else if (lang === 'hi-in') score += 32;
+  // iOS Safari / macOS sweetest female voices
+  if (name.includes('lekha')) score += 105;      // iOS/macOS Hindi sweet female
+  if (name.includes('veena')) score += 100;      // iOS/macOS Indian English sweet female
+  if (name.includes('samantha') || name.includes('tessa') || name.includes('karen') || name.includes('moira')) score += 72;
+  if (name.includes('aria') || name.includes('jenny') || name.includes('ava') || name.includes('emma') || name.includes('zira')) score += 68;
+
+  // Android Google TTS specific sweet female Hindi / English-India voice IDs
+  // (e.g. hi-in-x-hia / hi-in-x-hic / en-in-x-ena / en-in-x-enc / en-in-x-end)
+  if (/(hi-in-x-hi[ac]|en-in-x-en[acd])/i.test(uri) || /(hi-in-x-hi[ac]|en-in-x-en[acd])/i.test(name)) {
+    score += 95;
+  }
+
+  // Prefer Indian locales
+  if (lang === 'en-in') score += 40;
+  else if (lang === 'hi-in') score += 38;
   else if (lang.startsWith('en-gb') || lang.startsWith('en-us')) score += 12;
 
-  // Penalize harsh legacy male desktop voices
-  if (name.includes('david') || name.includes('mark') || name.includes('george') || name.includes('madhur') || name.includes('prabhat') || name.includes('male')) {
-    score -= 40;
+  // Penalize harsh / deep male voices (desktop & Android male IDs)
+  if (
+    name.includes('david') || name.includes('mark') || name.includes('george') ||
+    name.includes('madhur') || name.includes('prabhat') || name.includes('rishi') ||
+    /(hi-in-x-hi[bde]|en-in-x-en[be])/i.test(uri) ||
+    /\bmale\b/.test(name)
+  ) {
+    score -= 48;
   }
 
   return score;
@@ -132,6 +168,7 @@ export function getVoiceMuted(): boolean {
 export function setVoiceMuted(muted: boolean) {
   try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch { /* ignore */ }
   if (muted && isSpeechSupported()) {
+    speakSeq++;
     try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
   }
   try { window.dispatchEvent(new Event(VOICE_MUTE_EVENT)); } catch { /* ignore */ }
@@ -142,6 +179,7 @@ export function unlockSpeech() {
   if (!isSpeechSupported() || getVoiceMuted()) return;
   try {
     refreshVoices();
+    window.speechSynthesis.resume?.();
     const u = new SpeechSynthesisUtterance('');
     u.volume = 0;
     window.speechSynthesis.speak(u);
@@ -160,17 +198,44 @@ function polishSpeechText(raw: string): string {
     .trim();
 }
 
-/** Speak text in a warm, sweet, natural voice (never overlaps prior speech). */
+/** Split long text into short sentence chunks so Android Chrome never drops mid-sentence. */
+function splitIntoChunks(text: string, maxLen = 115): string[] {
+  if (text.length <= maxLen) return [text];
+  const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+  const chunks: string[] = [];
+  let buf = '';
+  for (const raw of parts) {
+    const p = raw.trim();
+    if (!p) continue;
+    if ((buf + ' ' + p).trim().length <= maxLen) {
+      buf = (buf + ' ' + p).trim();
+    } else {
+      if (buf) chunks.push(buf);
+      buf = p;
+    }
+  }
+  if (buf) chunks.push(buf);
+  return chunks;
+}
+
+/** Speak text in a warm, sweet, natural voice on BOTH Desktop & Mobile (zero cut-offs or squeaky pitch). */
 export function speakText(text: string, opts?: { force?: boolean; rate?: number; pitch?: number }) {
   if (!isSpeechSupported()) return;
   if (!opts?.force && getVoiceMuted()) return;
   const clean = polishSpeechText(text);
   if (!clean) return;
 
-  const doSpeak = () => {
+  const mySeq = ++speakSeq;
+  const mobile = isMobileDevice();
+  const ios = isIOSDevice();
+  const chunks = mobile ? splitIntoChunks(clean, 110) : [clean];
+
+  const speakChunk = (idx: number) => {
+    if (mySeq !== speakSeq || idx >= chunks.length) return;
+    if (!opts?.force && getVoiceMuted()) return;
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(clean);
+      window.speechSynthesis.resume?.();
+      const u = new SpeechSynthesisUtterance(chunks[idx]);
       const voice = pickSweetestVoice();
       if (voice) {
         u.voice = voice;
@@ -178,24 +243,48 @@ export function speakText(text: string, opts?: { force?: boolean; rate?: number;
       } else {
         u.lang = 'en-IN';
       }
-      // Sweet, calm, warm, slightly cheerful human cadence
+
       const isNatural = voice?.name.toLowerCase().includes('natural') || voice?.name.toLowerCase().includes('google');
-      u.rate = opts?.rate ?? (isNatural ? 0.96 : 0.93);
-      u.pitch = opts?.pitch ?? (isNatural ? 1.05 : 1.08);
+      // On mobile (esp. iOS Safari), keep pitch near 1.0 so it stays sweet & natural (never chipmunk/squeaky)
+      if (ios) {
+        u.rate = opts?.rate ?? 0.94;
+        u.pitch = opts?.pitch ?? 1.0;
+      } else if (mobile) {
+        u.rate = opts?.rate ?? 0.95;
+        u.pitch = opts?.pitch ?? 1.02;
+      } else {
+        u.rate = opts?.rate ?? (isNatural ? 0.96 : 0.93);
+        u.pitch = opts?.pitch ?? (isNatural ? 1.05 : 1.08);
+      }
       u.volume = 1.0;
+      u.onend = () => {
+        if (idx + 1 < chunks.length) {
+          setTimeout(() => speakChunk(idx + 1), mobile ? 60 : 20);
+        }
+      };
+      u.onerror = () => { /* fail silently without breaking UI */ };
       window.speechSynthesis.speak(u);
     } catch { /* ignore */ }
   };
 
-  // If voices haven't finished loading yet in Chrome/Edge, wait briefly (max 250ms)
-  if (!refreshVoices().length) {
-    setTimeout(doSpeak, 220);
-  } else {
-    doSpeak();
-  }
+  // Cancel any prior speech and give Android/iOS a brief gap so the first word never gets clipped
+  try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+  const startDelay = mobile ? 90 : 0;
+
+  const attemptStart = (retriesLeft: number) => {
+    if (mySeq !== speakSeq) return;
+    if (!refreshVoices().length && retriesLeft > 0) {
+      setTimeout(() => attemptStart(retriesLeft - 1), 160);
+      return;
+    }
+    speakChunk(0);
+  };
+
+  setTimeout(() => attemptStart(mobile ? 3 : 1), startDelay);
 }
 
 export function stopSpeaking() {
+  speakSeq++;
   if (!isSpeechSupported()) return;
   try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
 }
