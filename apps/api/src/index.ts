@@ -42,6 +42,11 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 await migrate();
 // First boot on a fresh database (e.g. a new Neon project on a free host with no shell): load the dataset automatically.
 const [{ n }] = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM restaurants');
-if (n === 0) { console.log('Empty database, seeding...'); await seedAll(); }
 setInterval(() => advanceOrders().catch(console.error), 5000);
-app.listen(config.PORT, () => console.log(`Twiggy API on :${config.PORT}  (MCP at /mcp, REST at /api)`));
+app.listen(config.PORT, '0.0.0.0', () => {
+  console.log(`Twiggy API on http://0.0.0.0:${config.PORT}  (MCP at /mcp, REST at /api)`);
+  if (n === 0) {
+    console.log('Empty database detected — seeding in background so /health stays responsive...');
+    seedAll().catch((err) => console.error('Background seed failed:', err));
+  }
+});

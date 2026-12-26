@@ -34,13 +34,12 @@ export async function seedAll() {
     const r = RestaurantSchema.safeParse(rr);
     if (!r.success) { rejects.push(`restaurant ${rr?.id}: ${r.error.issues[0].message}`); continue; }
     const [row] = await db.query<{ id: number }>(
-      `INSERT INTO restaurants (external_id, name, city, cuisines, rating, delivery_min, is_open) VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7)
-       ON CONFLICT (external_id) DO UPDATE SET name=$2, city=$3, cuisines=$4::jsonb, rating=$5, delivery_min=$6, is_open=$7 RETURNING id`,
-      [r.data.id, r.data.name, r.data.city, JSON.stringify(r.data.cuisines), r.data.rating, r.data.delivery_min, r.data.open]);
-    await db.query(
-      'UPDATE restaurants SET lat = $2, lng = $3, address = $4, phone = $5, reviews = $6, category = $7 WHERE id = $1',
-      [row.id, r.data.lat ?? null, r.data.lng ?? null, r.data.address ?? null, r.data.phone ?? null, r.data.reviews ?? null, r.data.category ?? null],
-    );
+      `INSERT INTO restaurants (external_id, name, city, cuisines, rating, delivery_min, is_open, lat, lng, address, phone, reviews, category)
+       VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT (external_id) DO UPDATE SET name=$2, city=$3, cuisines=$4::jsonb, rating=$5, delivery_min=$6, is_open=$7, lat=$8, lng=$9, address=$10, phone=$11, reviews=$12, category=$13
+       RETURNING id`,
+      [r.data.id, r.data.name, r.data.city, JSON.stringify(r.data.cuisines), r.data.rating, r.data.delivery_min, r.data.open,
+       r.data.lat ?? null, r.data.lng ?? null, r.data.address ?? null, r.data.phone ?? null, r.data.reviews ?? null, r.data.category ?? null]);
     restaurants++;
 
     for (const ii of r.data.items) {
@@ -54,12 +53,11 @@ export async function seedAll() {
         if (n.unknown.length) rejects.push(`item ${i.data.id}: unknown allergen(s) ${n.unknown.join(',')} -> stored as unknown`);
       }
       await db.query(
-        `INSERT INTO menu_items (external_id, restaurant_id, name, description, price_paise, is_veg, spice_level, allergens, tags, prep_min, available)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10,$11)
-         ON CONFLICT (external_id) DO UPDATE SET name=$3, description=$4, price_paise=$5, is_veg=$6, spice_level=$7, allergens=$8::jsonb, tags=$9::jsonb, prep_min=$10, available=$11`,
+        `INSERT INTO menu_items (external_id, restaurant_id, name, description, price_paise, is_veg, spice_level, allergens, tags, prep_min, available, is_jain)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10,$11,$12)
+         ON CONFLICT (external_id) DO UPDATE SET name=$3, description=$4, price_paise=$5, is_veg=$6, spice_level=$7, allergens=$8::jsonb, tags=$9::jsonb, prep_min=$10, available=$11, is_jain=$12`,
         [i.data.id, row.id, i.data.name, i.data.description, Math.round(i.data.price * 100), i.data.veg, i.data.spice,
-         allergens === null ? null : JSON.stringify(allergens), JSON.stringify(i.data.tags), i.data.prep, i.data.available]);
-      await db.query('UPDATE menu_items SET is_jain = $2 WHERE external_id = $1', [i.data.id, i.data.jain ?? null]);
+         allergens === null ? null : JSON.stringify(allergens), JSON.stringify(i.data.tags), i.data.prep, i.data.available, i.data.jain ?? null]);
       items++;
     }
   }
