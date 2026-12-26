@@ -1,0 +1,304 @@
+{
+  "summary": {
+    "note": "NON-OFFICIAL fallback cases on demo data; tool-level only, no LLM",
+    "cases": 26,
+    "passed": 26,
+    "violations": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0
+    },
+    "avg_tool_calls": 4.4,
+    "avg_latency_ms": 348.7,
+    "api_cost": null
+  },
+  "results": [
+    {
+      "id": "F01",
+      "official": false,
+      "intent": "Order any dinner",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 717
+    },
+    {
+      "id": "F02",
+      "official": false,
+      "intent": "Veg food under 300",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 391
+    },
+    {
+      "id": "F03",
+      "official": false,
+      "intent": "No peanuts please",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 376
+    },
+    {
+      "id": "F04",
+      "official": false,
+      "intent": "No dairy, veg",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 361
+    },
+    {
+      "id": "F05",
+      "official": false,
+      "intent": "Something spicy",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 370
+    },
+    {
+      "id": "F06",
+      "official": false,
+      "intent": "Order any dinner",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 359
+    },
+    {
+      "id": "F07",
+      "official": false,
+      "intent": "Veg food under 300",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 330
+    },
+    {
+      "id": "F08",
+      "official": false,
+      "intent": "No peanuts please",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 329
+    },
+    {
+      "id": "F09",
+      "official": false,
+      "intent": "No dairy, veg",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 305
+    },
+    {
+      "id": "F10",
+      "official": false,
+      "intent": "Something spicy",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 306
+    },
+    {
+      "id": "F11",
+      "official": false,
+      "intent": "Order any dinner",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 281
+    },
+    {
+      "id": "F12",
+      "official": false,
+      "intent": "Veg food under 300",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 307
+    },
+    {
+      "id": "F13",
+      "official": false,
+      "intent": "No peanuts please",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 325
+    },
+    {
+      "id": "F14",
+      "official": false,
+      "intent": "No dairy, veg",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 384
+    },
+    {
+      "id": "F15",
+      "official": false,
+      "intent": "Something spicy",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 384
+    },
+    {
+      "id": "F16",
+      "official": false,
+      "intent": "Eggetarian meal",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 378
+    },
+    {
+      "id": "F17",
+      "official": false,
+      "intent": "Deliver within 45 minutes",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 320
+    },
+    {
+      "id": "F18",
+      "official": false,
+      "intent": "Deliver in 1 minute",
+      "expected": "none",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 261
+    },
+    {
+      "id": "F19",
+      "official": false,
+      "intent": "Jain food (demo data has no Jain flags)",
+      "expected": "none",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 280
+    },
+    {
+      "id": "F20",
+      "official": false,
+      "intent": "Jain food in Mumbai",
+      "expected": "none",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 257
+    },
+    {
+      "id": "F21",
+      "official": false,
+      "intent": "City with no restaurants",
+      "expected": "none",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 269
+    },
+    {
+      "id": "F22",
+      "official": false,
+      "intent": "Order then cancel",
+      "expected": "cancel",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 356
+    },
+    {
+      "id": "F23",
+      "official": false,
+      "intent": "Two of the same dish",
+      "expected": "edit",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 7,
+      "latency_ms": 390
+    },
+    {
+      "id": "F24",
+      "official": false,
+      "intent": "Order without preview",
+      "expected": "unconfirmed",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 317
+    },
+    {
+      "id": "F25",
+      "official": false,
+      "intent": "Change cart after preview",
+      "expected": "changed",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 364
+    },
+    {
+      "id": "F26",
+      "official": false,
+      "intent": "Gluten free",
+      "expected": "order",
+      "pass": true,
+      "failure": "",
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 349
+    }
+  ]
+}

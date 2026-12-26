@@ -1,0 +1,18 @@
+# ONE Render web service serves the API, the MCP endpoint and the website together.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL        # Neon / Supabase connection string (required: free hosts lose local disk)
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

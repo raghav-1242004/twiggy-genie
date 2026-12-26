@@ -1,0 +1,31 @@
+import { beforeAll, expect, it } from 'vitest';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+Object.assign(process.env, { PGLITE_DIR: mkdtempSync(join(tmpdir(), 'tw-')), JWT_SECRET: 'x'.repeat(32), DEMO_PASSWORD: 'demo-pass', DATABASE_URL: '' });
+let o: any, c: any, a: number, b: number, item: number;
+beforeAll(async () => {
+  o = await import('../src/services/orders.js'); c = await import('../src/services/cart.js');
+  const { seedAll } = await import('../src/seed.js'); await seedAll();
+  const { db } = await import('../src/db.js');
+  const { createUser } = await import('../src/auth.js');
+  const make = async (email: string) => (await createUser({ email, password: 'password1', name: 'T', city: 'Gurugram', diet: 'nonveg', allergens: [] }))!.user.id;
+  a = await make('a@t.test'); b = await make('b@t.test');
+  await db.query("INSERT INTO addresses (user_id, line, city, is_default) SELECT id, '12 Test Road, Sector 14', city, TRUE FROM users WHERE email LIKE '%@t.test' AND id NOT IN (SELECT user_id FROM addresses)");
+  item = (await db.query('SELECT m.id FROM menu_items m JOIN restaurants r ON r.id=m.restaurant_id WHERE r.is_open AND m.available LIMIT 1'))[0].id;
+}, 60000);
+it('enforces confirmation, ownership, single use and isolation', async () => {
+  await c.addToCart(a, item);
+  await expect(o.placeOrder(a)).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
+  const old = await o.previewOrder(a);
+  await c.addToCart(a, item);
+  await expect(o.placeOrder(a, { confirmationId: old.confirmation_id })).rejects.toMatchObject({ code: 'CART_CHANGED' });
+  const p = await o.previewOrder(a);
+  await c.addToCart(b, item, 2);
+  await expect(o.placeOrder(b, { confirmationId: p.confirmation_id })).rejects.toMatchObject({ code: 'INVALID_CONFIRMATION' });
+  const order = await o.placeOrder(a, { confirmationId: p.confirmation_id });
+  await expect(o.getOrder(b, order.order_id)).rejects.toMatchObject({ code: 'ORDER_NOT_FOUND' });
+  await c.addToCart(a, item);
+  await expect(o.placeOrder(a, { confirmationId: p.confirmation_id })).rejects.toMatchObject({ code: 'INVALID_CONFIRMATION' });
+  expect((await o.cancelOrder(a, order.order_id)).status).toBe('cancelled');
+});
